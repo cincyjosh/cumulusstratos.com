@@ -92,7 +92,7 @@ footer{display:flex;flex-wrap:wrap;gap:6px 40px;justify-content:space-between;pa
   function draw(now){
     raf=0;c.clearRect(0,0,W,H);faces=[];
     var busy=false,el=now-t0;
-    slab(-9,3,13,2,-2.2);slab(3,-9,2,12,1);
+    slab(-5,3,9,2,-2.2);slab(3,-9,2,12,1);
     for(var sum=0;sum<NX+NY-1;sum++)for(var x=0;x<NX;x++){var y=sum-x;if(y<0||y>=NY)continue;
       var n=base[x][y];if(!n&&!cols[x][y].length)continue;
       var delay=(x+y)*34,p=still?1:Math.max(0,Math.min(1,(el-delay)/520)),up=(1-ease(p))*9;
