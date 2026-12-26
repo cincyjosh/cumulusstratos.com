@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cumulus Stratos | Roblox games and mobile apps</title>
+<meta name="description" content="Cumulus Stratos is an independent Ohio studio making Roblox games and mobile apps.">
+<meta name="theme-color" content="#1f55f5">
+<link rel="canonical" href="https://cumulusstratos.com/">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="preload" href="fonts/unbounded-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+<style>
+@font-face{font-family:Unbounded;src:url(fonts/unbounded-latin-wght-normal.woff2) format("woff2");font-weight:200 900;font-display:swap}
+@font-face{font-family:Onest;src:url(fonts/onest-latin-wght-normal.woff2) format("woff2");font-weight:100 900;font-display:swap}
+:root{--sky:#1f55f5;--ink:#0a1c5c;--sun:#ffcf24;--haze:#d5e0ff;--white:#fff;--pad:clamp(22px,4.4vw,68px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--ink);color:var(--ink);font:400 clamp(17px,1.25vw,20px)/1.55 Onest,system-ui,sans-serif}
+h1,h2,p{margin:0}
+:focus-visible{outline:3px solid var(--sun);outline-offset:4px}
+
+.hero{position:relative;min-height:min(100svh,980px);background:var(--sky);color:var(--white);overflow:hidden;display:flex;flex-direction:column;justify-content:space-between;padding:var(--pad)}
+h1{position:relative;z-index:1;pointer-events:none;font-family:Unbounded,sans-serif;font-size:clamp(40px,9.1vw,164px);line-height:.98;letter-spacing:-.045em}
+h1 span{display:block}
+.heap{font-weight:900;letter-spacing:-.02em}
+.layer{font-weight:200}
+.intro{position:relative;z-index:1;max-width:25ch;text-wrap:balance;font-size:clamp(20px,1.9vw,30px);line-height:1.35;font-weight:500;pointer-events:none}
+.toy{position:absolute;inset:0}
+canvas{display:block;width:100%;height:100%;cursor:pointer}
+.controls{position:absolute;z-index:2;right:var(--pad);bottom:var(--pad);display:flex;gap:10px}
+button{font:600 16px/1 Onest,sans-serif;border:0;border-radius:4px;padding:15px 18px;min-height:46px;cursor:pointer;background:var(--sun);color:var(--ink)}
+button.quiet{background:var(--ink);color:var(--white)}
+button:active{transform:translateY(2px)}
+
+.stratum{display:grid;grid-template-columns:minmax(0,7fr) minmax(0,5fr);gap:12px 40px;align-items:end;padding:clamp(44px,6vw,92px) var(--pad)}
+.stratum h2{font-family:Unbounded,sans-serif;font-weight:800;font-size:clamp(30px,5vw,84px);line-height:1.02;letter-spacing:-.02em}
+.stratum p{max-width:36ch;text-wrap:pretty}
+.games{background:var(--sun)}
+.apps{background:var(--haze)}
+.contact{display:block;background:var(--white)}
+.contact p{margin-bottom:14px}
+.contact a{font-family:Unbounded,sans-serif;font-weight:300;font-size:clamp(17px,4.5vw,76px);line-height:1.15;letter-spacing:-.045em;color:var(--ink);text-decoration-thickness:.05em;text-underline-offset:.16em;white-space:nowrap}
+.contact a:hover{color:var(--sky)}
+footer{display:flex;flex-wrap:wrap;gap:6px 40px;justify-content:space-between;padding:26px var(--pad) 34px;color:var(--haze);font-size:15px}
+@media(max-width:760px){
+  .hero{min-height:0;display:block;padding-bottom:26px}
+  h1{font-size:13vw}
+  .intro{margin-top:20px}
+  .toy{position:relative;inset:auto;height:360px;margin:6px calc(var(--pad)*-1) 0}
+  .controls{position:relative;right:auto;bottom:auto;margin-top:8px}
+  .stratum{grid-template-columns:1fr}
+}
+</style>
+</head>
+<body>
+<main>
+  <section class="hero">
+    <h1><span class="heap">Cumulus</span> <span class="layer">Stratos</span></h1>
+    <p class="intro">An independent Ohio studio making Roblox games and mobile apps.</p>
+    <div class="toy"><canvas id="cloud" role="img" aria-label="A cloud made of blocks. Click it to stack more blocks on top."></canvas></div>
+    <div class="controls"><button id="add" type="button">Drop a block</button><button id="reset" class="quiet" type="button">Start over</button></div>
+  </section>
+  <section class="stratum games"><h2>Roblox games</h2><p>We design and build games for Roblox, made to be played with friends.</p></section>
+  <section class="stratum apps"><h2>Mobile apps</h2><p>We make apps for your phone that are simple to pick up and worth coming back to.</p></section>
+  <section class="stratum contact"><p>Questions, support or business? Write to us.</p><a href="mailto:hello@cumulusstratos.com">hello@cumulusstratos.com</a></section>
+</main>
+<footer><span>&copy; 2026 Cumulus Stratos, Ohio, USA</span><span>Not affiliated with or endorsed by Roblox Corporation.</span></footer>
+<script>
+(function(){
+  var cv=document.getElementById('cloud'),c=cv.getContext('2d'),NX=15,NY=11,MAX=13;
+  var still=matchMedia('(prefers-reduced-motion: reduce)').matches;
+  // Each bump is a dome: x, y, radius. Together they heap into a cumulus.
+  var bumps=[[5,5,4.7],[9.4,5.6,3.9],[2.2,6.2,2.5],[12.4,5,2.5],[7,8,2.7],[7.4,2.6,2.9]];
+  var base=[],cols=[],drops=[],faces=[],hover=null,W=0,H=0,s=20,ox=0,oy=0,t0=0,raf=0;
+  for(var x=0;x<NX;x++){base[x]=[];for(var y=0;y<NY;y++){var h=0;bumps.forEach(function(b){var d=b[2]*b[2]-(x-b[0])*(x-b[0])-(y-b[1])*(y-b[1]);if(d>0)h=Math.max(h,Math.round(Math.sqrt(d)*1.25))});base[x][y]=h}}
+  function restart(){cols=base.map(function(r){return r.map(function(){return[]})});drops=[];t0=performance.now();go()}
+  function P(x,y,z){return[ox+(x-y)*s,oy+(x+y)*s*.5-z*s*1.08]}
+  function poly(p,f){c.beginPath();c.moveTo(p[0][0],p[0][1]);for(var i=1;i<p.length;i++)c.lineTo(p[i][0],p[i][1]);c.closePath();c.fillStyle=f;c.strokeStyle=f;c.lineWidth=.7;c.fill();c.stroke()}
+  function cube(x,y,z,sun,hit,k){
+    var a=P(x,y,z+1),b=P(x+1,y,z+1),d=P(x+1,y+1,z+1),e=P(x,y+1,z+1),b0=P(x+1,y,z),d0=P(x+1,y+1,z),e0=P(x,y+1,z);
+    var T=sun?'#ffcf24':'#ffffff',L=sun?'#f0a800':'#c6d5ff',R=sun?'#d98a00':'#8ba9ff';
+    if(hit&&hover&&hover[0]===x&&hover[1]===y)T='#ffcf24';
+    if(k.l)poly([e,d,d0,e0],L);if(k.r)poly([b,d,d0,b0],R);
+    if(k.t){poly([a,b,d,e],T);c.strokeStyle=sun?'#ffe27a':'#dfe8ff';c.lineWidth=1;c.stroke()}
+    if(hit)faces.push([x,y,[a,b,b0,d0,e0,e]]);
+  }
+  function height(x,y){return x<0||y<0||x>=NX||y>=NY?0:base[x][y]+cols[x][y].length}
+  function ease(p){return p<1?1-Math.pow(1-p,3):1}
+  function slab(x,y,l,w,z){ // stratus: long flat layers
+    var a=P(x,y,z),b=P(x+l,y,z),d=P(x+l,y+w,z),e=P(x,y+w,z),q=s*.5,dn=function(p){return[p[0],p[1]+q]};
+    poly([e,d,dn(d),dn(e)],'#2b63ff');poly([b,d,dn(d),dn(b)],'#1a49d8');poly([a,b,d,e],'#4d7dff');
+  }
+  function draw(now){
+    raf=0;c.clearRect(0,0,W,H);faces=[];
+    var busy=false,el=now-t0;
+    slab(-9,3,13,2,-2.2);slab(3,-9,2,12,1);
+    for(var sum=0;sum<NX+NY-1;sum++)for(var x=0;x<NX;x++){var y=sum-x;if(y<0||y>=NY)continue;
+      var n=base[x][y];if(!n&&!cols[x][y].length)continue;
+      var delay=(x+y)*34,p=still?1:Math.max(0,Math.min(1,(el-delay)/520)),up=(1-ease(p))*9;
+      if(p<1)busy=true;if(p===0)continue;
+      var hl=height(x,y+1),hr=height(x+1,y),tot=height(x,y);
+      for(var z=0;z<tot;z++){
+        var u=z>=n?cols[x][y][z-n]:null,off=up;
+        if(u){var q=still?1:Math.min(1,(now-u)/360);if(q<1)busy=true;off+=(1-q*q)*7}
+        cube(x,y,z+off,!!u,true,{l:off||busy||z>=hl,r:off||busy||z>=hr,t:off||busy||z===tot-1});
+      }}
+    if(busy)go();
+  }
+  function go(){if(!raf)raf=requestAnimationFrame(draw)}
+  function size(){
+    var r=cv.getBoundingClientRect(),d=Math.min(devicePixelRatio||1,2);W=r.width;H=r.height;cv.width=W*d;cv.height=H*d;c.setTransform(d,0,0,d,0,0);
+    var small=innerWidth<=760;s=Math.min(W/(NX+NY)*(small?.98:.66),H/(small?17.5:22.5));
+    ox=W*(small?.5:.66)-(NX-NY)*s*.5;oy=H*(small?.52:.5)-(NX+NY)*s*.25+(small?1.6:2.6)*s;go();
+  }
+  function inside(p,X,Y){var r=false;for(var i=0,j=p.length-1;i<p.length;j=i++){if((p[i][1]>Y)!==(p[j][1]>Y)&&X<(p[j][0]-p[i][0])*(Y-p[i][1])/(p[j][1]-p[i][1])+p[i][0])r=!r}return r}
+  function at(e){var r=cv.getBoundingClientRect(),X=e.clientX-r.left,Y=e.clientY-r.top;for(var i=faces.length-1;i>=0;i--)if(inside(faces[i][2],X,Y))return faces[i];return null}
+  function drop(x,y){if(height(x,y)<MAX){cols[x][y].push(performance.now());go()}}
+  cv.addEventListener('pointermove',function(e){if(e.pointerType==='touch')return;var f=at(e),k=f?[f[0],f[1]]:null;if(String(k)!==String(hover)){hover=k;cv.style.cursor=k?'pointer':'default';go()}});
+  cv.addEventListener('pointerleave',function(){hover=null;go()});
+  cv.addEventListener('click',function(e){var f=at(e);if(f)drop(f[0],f[1])});
+  document.getElementById('add').addEventListener('click',function(){for(var i=0;i<60;i++){var x=Math.random()*NX|0,y=Math.random()*NY|0;if(base[x][y]>1&&height(x,y)<MAX){drop(x,y);return}}});
+  document.getElementById('reset').addEventListener('click',restart);
+  addEventListener('resize',size);restart();size();
+})();
+</script>
+</body>
+</html>
